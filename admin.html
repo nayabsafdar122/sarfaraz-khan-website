@@ -128,6 +128,7 @@ textarea{resize:vertical;min-height:80px}
         <button data-t="social">Social sharing</button>
         <button data-t="business">Business info</button>
         <button data-t="tools">Verification &amp; analytics</button>
+        <button data-t="booking">Bookings</button>
         <button data-t="advanced">Advanced</button>
       </div>
 
@@ -200,6 +201,17 @@ textarea{resize:vertical;min-height:80px}
         <input type="text" id="bingVerification" data-k="bingVerification" class="mono">
         <label for="gaId">Google Analytics 4 ID</label>
         <input type="text" id="gaId" data-k="gaId" class="mono" placeholder="G-XXXXXXXXXX">
+      </section>
+
+      <section class="card" data-tab="booking" hidden>
+        <h2>Appointment emails</h2>
+        <p class="sub">Where the “Book an Appointment” form sends requests.</p>
+        <label for="bookingTo">Lawyer's email <span class="hint">· every booking is sent here</span></label>
+        <input type="email" id="bookingTo" data-k="bookingTo">
+        <p class="sub" style="margin:8px 0 0">The first time a booking goes to a new address, that inbox receives an email from <b>FormSubmit</b> titled “Activate Form”. Open it (check Spam too) and click <b>Activate</b> once; after that every booking arrives directly.</p>
+        <label for="web3formsKey">Web3Forms access key <span class="hint">· optional extra copy</span></label>
+        <input type="text" id="web3formsKey" data-k="web3formsKey" class="mono" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+        <p class="sub" style="margin:8px 0 0">Web3Forms sends a copy to the email address the key was created with. Create a free key at <a href="https://web3forms.com" target="_blank" rel="noopener">web3forms.com</a> using the lawyer's email for a second copy, or leave it empty to turn this off.</p>
       </section>
 
       <section class="card" data-tab="advanced" hidden>

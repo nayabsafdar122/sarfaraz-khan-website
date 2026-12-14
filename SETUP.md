@@ -9,11 +9,14 @@ The website is `index.html` plus the `img` folder. The `api` folder holds two sm
 2. Go to https://vercel.com/new, click **Import** next to the repository, leave every setting as it is (Framework Preset: **Other**, no build command), and click **Deploy**.
 3. Every change pushed to GitHub redeploys the site automatically.
 
-## 2. Booking emails (already working)
-Booking requests are sent through **Web3Forms** using the access key in `index.html` (`WEB3FORMS_KEY`). They go to the email address the key was created with.
-- To send them to the client instead: create a new key at https://web3forms.com with **advmsk.legal@gmail.com**, then replace the key in `index.html`.
-- Test: submit the form once on the live site and check the inbox (and spam the first time).
-- Optional branded email: create a Resend account, then add `RESEND_API_KEY` under **Project → Settings → Environment Variables** and redeploy.
+## 2. Booking emails
+Each booking request is sent three ways at once; it counts as sent if any one works:
+1. **FormSubmit**, straight to the lawyer's inbox (**advmsk.legal@gmail.com**, changeable on `/admin` → Bookings).
+   The very first booking makes FormSubmit email that inbox an **"Activate Form"** message. Open it (check Spam) and click **Activate** once. After that every booking arrives directly.
+2. **Web3Forms** copy, sent to the email address the Web3Forms key was created with. To send this copy to the lawyer too, create a free key at https://web3forms.com with **advmsk.legal@gmail.com** and paste it on `/admin` → Bookings (or leave it empty to turn it off).
+3. Optional branded email via **Resend** (`api/book.js`): add `RESEND_API_KEY` under **Project → Settings → Environment Variables** and redeploy.
+
+Test: submit the form once on the live site and check the inbox (and Spam the first time).
 
 ## 3. AI assistant
 1. Create an API key at https://console.anthropic.com (set a monthly spend limit under Billing).
