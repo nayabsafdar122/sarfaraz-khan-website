@@ -35,7 +35,7 @@ export const DEFAULTS = {
   },
   extraHead: "",
   bookingTo: "advmsk.legal@gmail.com",
-  web3formsKey: "c6820e18-a2f5-4be6-aa18-75c91c1c860e",
+  web3formsKey: "1a6f1e47-a47c-47ec-89e2-2b1162748054",
   updatedAt: null,
 };
 
@@ -77,7 +77,8 @@ export function sanitize(input) {
     },
     extraHead: typeof s.extraHead === "string" ? s.extraHead.slice(0, 5000) : "",
     bookingTo: /^[^\s@,<>"]+@[^\s@,<>"]+\.[^\s@,<>"]+$/.test(str(s.bookingTo, 160)) ? str(s.bookingTo, 160) : D.bookingTo,
-    web3formsKey: s.web3formsKey === undefined ? D.web3formsKey : /^[0-9a-f-]{36}$/i.test(str(s.web3formsKey, 60)) ? str(s.web3formsKey, 60) : "",
+    // the old key sent bookings to the developer's inbox, so it is always swapped for the lawyer's key
+    web3formsKey: s.web3formsKey === undefined || s.web3formsKey === "c6820e18-a2f5-4be6-aa18-75c91c1c860e" ? D.web3formsKey : /^[0-9a-f-]{36}$/i.test(str(s.web3formsKey, 60)) ? str(s.web3formsKey, 60) : "",
     updatedAt: s.updatedAt || null,
   };
 }
