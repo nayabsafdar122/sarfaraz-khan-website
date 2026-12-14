@@ -1470,7 +1470,8 @@ const WEB3FORMS_KEY=BOOK_CFG.key!==undefined?BOOK_CFG.key:'c6820e18-a2f5-4be6-aa
 const isPreview=/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname)||location.protocol==='file:';
 async function postJSON(url,data,ms=12000,keepalive=false){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:c.signal,keepalive});
+  /* keepalive requests are sent as plain form data, which every browser allows without a CORS preflight */
+  try{const r=await fetch(url,keepalive?{method:'POST',headers:{'Accept':'application/json'},body:new URLSearchParams(data),signal:c.signal,keepalive}:{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:c.signal});
     let j=null;try{j=await r.json()}catch(_){}
     if(j&&/activat/i.test(String(j.message||'')))console.warn('Booking form: FormSubmit is waiting for activation. Open the "Activate Form" email sent to '+BOOK_TO+' and click Activate.');
     return r.ok&&j&&(j.ok===true||j.success===true||j.success==='true')}
