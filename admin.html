@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SEO Admin · Adv. Sarfraz Khan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#FAF6F1;--surface:#fff;--line:#EADFD3;--ink:#2A1A16;--muted:#6B5A50;
+  --pri:#82092C;--pri-h:#9A1238;--pri-soft:#F7E9EC;--gold:#C59F66;
+  --ok:#1E8A4C;--ok-bg:#E8F6EE;--warn:#A86A00;--warn-bg:#FFF5E0;--bad:#B42318;--bad-bg:#FDECEA;
+  --f-head:"Fraunces",Georgia,serif;--f-body:"Manrope","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+h1,h2{font-family:var(--f-head);font-weight:500;margin:0;letter-spacing:-.01em}
+a{color:var(--pri)}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;padding:10px 18px;font-weight:700;background:var(--pri);color:#fff;transition:background .2s}
+.btn:hover{background:var(--pri-h)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:#fff}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login form{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:36px;width:100%;max-width:400px;box-shadow:0 20px 50px -30px rgba(60,18,12,.35)}
+.login h1{font-size:1.7rem;margin:6px 0 4px}
+.login p{color:var(--muted);margin:0 0 22px}
+.mark{width:44px;height:44px;border-radius:12px;background:var(--pri);color:#fff;display:grid;place-items:center;font-family:var(--f-head);font-size:1.3rem}
+/* layout */
+.top{position:sticky;top:0;z-index:10;background:rgba(250,246,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.top h1{font-size:1.25rem}
+.top .sp{flex:1}
+.status{font-size:.85rem;color:var(--muted)}
+.wrap{max-width:1240px;margin:auto;padding:24px 20px 80px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+@media (max-width:980px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:20px}
+.card h2{font-size:1.2rem;margin-bottom:4px}
+.card .sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.side{position:sticky;top:76px}
+@media (max-width:980px){.side{position:static}}
+label{display:block;font-weight:700;font-size:.88rem;margin:14px 0 6px}
+label .hint{font-weight:500;color:var(--muted)}
+input[type=text],input[type=url],input[type=email],input[type=password],textarea,select{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);background:#FFFDFB;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+textarea{resize:vertical;min-height:80px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+@media (max-width:620px){.row{grid-template-columns:1fr}}
+.count{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:5px}
+.bar{height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s,background .2s}
+.switch{display:flex;align-items:center;gap:12px;margin-top:14px;font-weight:600}
+.switch input{width:20px;height:20px;accent-color:var(--pri)}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.imgs button{border:2px solid transparent;border-radius:8px;padding:0;background:none;width:62px;height:62px;overflow:hidden}
+.imgs button.on{border-color:var(--pri)}
+.imgs img{width:100%;height:100%;object-fit:cover;display:block}
+/* previews */
+.gprev{border:1px solid var(--line);border-radius:12px;padding:16px;font-family:arial,sans-serif;background:#fff}
+.gprev .site{display:flex;align-items:center;gap:10px;font-size:14px;color:#202124}
+.gprev .fav{width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700}
+.gprev .u{font-size:12px;color:#4d5156}
+.gprev .t{color:#1a0dab;font-size:19px;line-height:1.3;margin:6px 0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gprev .d{color:#4d5156;font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sprev{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.sprev .im{aspect-ratio:1.91/1;background:#eee center/cover no-repeat}
+.sprev .tx{padding:10px 12px;background:#F2F3F5}
+.sprev .h{font-size:12px;color:#606770;text-transform:uppercase}
+.sprev .tt{font-weight:700;font-size:15px;color:#1d2129;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sprev .dd{font-size:13px;color:#606770;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.checks li:last-child{border:0}
+.dot{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;margin-top:1px}
+.dot.ok{background:var(--ok-bg);color:var(--ok)}.dot.warn{background:var(--warn-bg);color:var(--warn)}.dot.bad{background:var(--bad-bg);color:var(--bad)}
+.score{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.score b{font-family:var(--f-head);font-size:2.2rem;font-weight:600;color:var(--pri)}
+.links a{display:block;padding:6px 0;font-weight:600;font-size:.9rem}
+.msg{padding:10px 14px;border-radius:10px;font-size:.9rem;margin-top:14px}
+.msg.err{background:var(--bad-bg);color:var(--bad)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;transition:.25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:.85rem;color:var(--muted)}
+.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN ========== -->
+<div class="login" id="loginView">
+  <form id="loginForm" autocomplete="on">
+    <div class="mark">S</div>
+    <h1>SEO Admin</h1>
+    <p>Adv. Sarfraz Khan website</p>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password" required autofocus>
+    <div class="msg err" id="loginErr" hidden></div>
+    <button class="btn" style="width:100%;margin-top:18px" id="loginBtn">Sign in</button>
+  </form>
+</div>
+
+<!-- ========== EDITOR ========== -->
+<div id="appView" hidden>
+  <div class="top"><div class="in">
+    <div class="mark" style="width:34px;height:34px;font-size:1rem;border-radius:9px">S</div>
+    <h1>SEO Admin</h1>
+    <span class="status" id="status"></span>
+    <span class="sp"></span>
+    <a class="btn ghost" href="/" target="_blank" rel="noopener" style="text-decoration:none">View site</a>
+    <button class="btn ghost" id="logout">Sign out</button>
+    <button class="btn" id="save">Save changes</button>
+  </div></div>
+
+  <div class="wrap">
+    <main>
+      <div class="tabs" id="tabs">
+        <button data-t="basic" class="on">Search results</button>
+        <button data-t="social">Social sharing</button>
+        <button data-t="business">Business info</button>
+        <button data-t="tools">Verification &amp; analytics</button>
+        <button data-t="advanced">Advanced</button>
+      </div>
+
+      <section class="card" data-tab="basic">
+        <h2>Google search result</h2>
+        <p class="sub">What people see on Google before they click.</p>
+        <label for="title">Page title <span class="hint">· best 50–60 characters</span></label>
+        <input type="text" id="title" data-k="title" data-min="35" data-max="60">
+        <div class="bar"><i></i></div><div class="count"><span class="tip"></span><span class="n"></span></div>
+
+        <label for="description">Meta description <span class="hint">· best 120–160 characters</span></label>
+        <textarea id="description" data-k="description" data-min="110" data-max="160"></textarea>
+        <div class="bar"><i></i></div><div class="count"><span class="tip"></span><span class="n"></span></div>
+
+        <label for="keywords">Keywords <span class="hint">· comma separated (used by Bing; Google mostly ignores them)</span></label>
+        <textarea id="keywords" data-k="keywords" style="min-height:70px"></textarea>
+
+        <label for="siteUrl">Website address <span class="hint">· change this when the client's own domain is connected</span></label>
+        <input type="url" id="siteUrl" data-k="siteUrl" placeholder="https://www.example.com">
+      </section>
+
+      <section class="card" data-tab="social" hidden>
+        <h2>Social sharing</h2>
+        <p class="sub">How the link looks on WhatsApp, Facebook, LinkedIn and X. Leave empty to reuse the Google title and description.</p>
+        <label for="ogTitle">Share title</label>
+        <input type="text" id="ogTitle" data-k="ogTitle">
+        <label for="ogDescription">Share description</label>
+        <textarea id="ogDescription" data-k="ogDescription"></textarea>
+        <label for="ogImage">Share image <span class="hint">· pick one, or paste a full image URL (1200×630 is ideal)</span></label>
+        <input type="text" id="ogImage" data-k="ogImage">
+        <div class="imgs" id="imgs"></div>
+        <label for="twitterCard">X (Twitter) card</label>
+        <select id="twitterCard" data-k="twitterCard">
+          <option value="summary_large_image">Large image</option>
+          <option value="summary">Small image</option>
+        </select>
+      </section>
+
+      <section class="card" data-tab="business" hidden>
+        <h2>Business info for Google</h2>
+        <p class="sub">Added to the page as structured data (schema.org LegalService) so Google understands who, where and when.</p>
+        <label for="b_name">Business name</label>
+        <input type="text" id="b_name" data-b="name">
+        <div class="row">
+          <div><label for="b_email">Email</label><input type="email" id="b_email" data-b="email"></div>
+          <div><label for="b_phone">Phone <span class="hint">· with country code, e.g. +971…</span></label><input type="text" id="b_phone" data-b="phone"></div>
+        </div>
+        <label for="b_street">Street address</label>
+        <input type="text" id="b_street" data-b="street">
+        <div class="row">
+          <div><label for="b_city">City</label><input type="text" id="b_city" data-b="city"></div>
+          <div><label for="b_region">Emirate / region</label><input type="text" id="b_region" data-b="region"></div>
+        </div>
+        <div class="row">
+          <div><label for="b_country">Country code</label><input type="text" id="b_country" data-b="country" placeholder="AE"></div>
+          <div><label for="b_hours">Opening hours <span class="hint">· e.g. Mo-Fr 09:00-18:00</span></label><input type="text" id="b_hours" data-b="hours"></div>
+        </div>
+        <div class="row">
+          <div><label for="b_languages">Languages</label><input type="text" id="b_languages" data-b="languages"></div>
+          <div><label for="b_area">Area served</label><input type="text" id="b_area" data-b="areaServed"></div>
+        </div>
+      </section>
+
+      <section class="card" data-tab="tools" hidden>
+        <h2>Verification &amp; analytics</h2>
+        <p class="sub">Paste only the code (the <i>content</i> value), not the whole tag.</p>
+        <label for="googleVerification">Google Search Console code <span class="hint">· HTML tag method</span></label>
+        <input type="text" id="googleVerification" data-k="googleVerification" class="mono" placeholder="e.g. AbC123xyz…">
+        <label for="bingVerification">Bing Webmaster code</label>
+        <input type="text" id="bingVerification" data-k="bingVerification" class="mono">
+        <label for="gaId">Google Analytics 4 ID</label>
+        <input type="text" id="gaId" data-k="gaId" class="mono" placeholder="G-XXXXXXXXXX">
+      </section>
+
+      <section class="card" data-tab="advanced" hidden>
+        <h2>Advanced</h2>
+        <p class="sub">Use with care.</p>
+        <div class="switch"><input type="checkbox" id="robotsIndex" data-k="robotsIndex"><label for="robotsIndex" style="margin:0">Allow search engines to show this website</label></div>
+        <label for="extraHead">Extra code for the &lt;head&gt; <span class="hint">· e.g. Meta Pixel or other tracking tags</span></label>
+        <textarea id="extraHead" data-k="extraHead" class="mono" style="min-height:140px"></textarea>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn ghost" id="reset">Reset all fields to defaults</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <div class="card">
+        <h2 style="margin-bottom:12px">Preview on Google</h2>
+        <div class="gprev">
+          <div class="site"><span class="fav">S</span><span><span id="pvName"></span><br><span class="u" id="pvUrl"></span></span></div>
+          <div class="t" id="pvTitle"></div>
+          <div class="d" id="pvDesc"></div>
+        </div>
+        <h2 style="margin:20px 0 12px">Preview when shared</h2>
+        <div class="sprev">
+          <div class="im" id="spImg"></div>
+          <div class="tx"><div class="h" id="spHost"></div><div class="tt" id="spTitle"></div><div class="dd" id="spDesc"></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="score"><b id="scoreN">0</b><span>SEO checklist score<br><small style="color:var(--muted)">out of 100</small></span></div>
+        <ul class="checks" id="checks"></ul>
+      </div>
+      <div class="card links">
+        <h2 style="margin-bottom:8px">Useful tools</h2>
+        <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console →</a>
+        <a id="lnkRich" target="_blank" rel="noopener">Test structured data (Google) →</a>
+        <a id="lnkSpeed" target="_blank" rel="noopener">Test page speed →</a>
+        <a href="https://developers.facebook.com/tools/debug/" target="_blank" rel="noopener">Refresh Facebook / WhatsApp preview →</a>
+        <a id="lnkSitemap" target="_blank" rel="noopener">View sitemap.xml →</a>
+        <a id="lnkRobots" target="_blank" rel="noopener">View robots.txt →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const IMAGES = ["portrait-desk","face","office-wide","conference","consultation","gavel-scales","case-notes","desk-typing","desk-typing2"].map(n => "/img/" + n + ".jpg");
+  let PW = "", data = null, defaults = null, dirty = false;
+  try { PW = sessionStorage.getItem("seoAdminPw") || ""; } catch(e) {}
+
+  function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2600); }
+
+  async function api(method, body){
+    const r = await fetch("/api/seo", { method, headers: { "content-type":"application/json", "x-admin-password": PW }, body: body ? JSON.stringify(body) : undefined });
+    let j = {}; try { j = await r.json(); } catch(e) {}
+    if (!r.ok) { const e = new Error(j.error || ("Error " + r.status)); e.status = r.status; throw e; }
+    return j;
+  }
+
+  async function login(){
+    const j = await api("GET");
+    data = j.settings; defaults = j.defaults;
+    try { sessionStorage.setItem("seoAdminPw", PW); } catch(e) {}
+    $("#loginView").hidden = true; $("#appView").hidden = false;
+    fill(); setStatus();
+    if (!j.storage) toast("Storage not connected: changes can't be saved yet");
+  }
+
+  $("#loginForm").addEventListener("submit", async e => {
+    e.preventDefault(); PW = $("#pw").value; $("#loginErr").hidden = true; $("#loginBtn").disabled = true;
+    try { await login(); } catch(err) { $("#loginErr").textContent = err.message; $("#loginErr").hidden = false; }
+    $("#loginBtn").disabled = false;
+  });
+  if (PW) login().catch(() => { PW=""; try{sessionStorage.removeItem("seoAdminPw")}catch(e){} });
+
+  $("#logout").onclick = () => { try{sessionStorage.removeItem("seoAdminPw")}catch(e){} location.reload(); };
+
+  // tabs
+  $$("#tabs button").forEach(b => b.onclick = () => {
+    $$("#tabs button").forEach(x => x.classList.toggle("on", x===b));
+    $$("[data-tab]").forEach(s => s.hidden = s.dataset.tab !== b.dataset.t);
+  });
+
+  // images
+  IMAGES.forEach(src => {
+    const b = document.createElement("button"); b.type="button"; b.title=src;
+    b.innerHTML = '<img alt="" src="'+src+'">';
+    b.onclick = () => { $("#ogImage").value = src; update(); };
+    $("#imgs").appendChild(b);
+  });
+
+  function fill(){
+    $$("[data-k]").forEach(el => { const v = data[el.dataset.k]; if (el.type==="checkbox") el.checked = v !== false; else el.value = v ?? ""; });
+    $$("[data-b]").forEach(el => el.value = (data.business||{})[el.dataset.b] ?? "");
+    dirty = false; update();
+  }
+
+  function collect(){
+    const s = { ...data, business: { ...(data.business||{}) } };
+    $$("[data-k]").forEach(el => s[el.dataset.k] = el.type==="checkbox" ? el.checked : el.value.trim());
+    $$("[data-b]").forEach(el => s.business[el.dataset.b] = el.value.trim());
+    return s;
+  }
+
+  function setStatus(){
+    $("#status").textContent = dirty ? "Unsaved changes" : (data.updatedAt ? "Last saved " + new Date(data.updatedAt).toLocaleString() : "Using default settings");
+  }
+
+  function counters(){
+    $$("[data-max]").forEach(el => {
+      const n = el.value.trim().length, min=+el.dataset.min, max=+el.dataset.max;
+      const box = el.nextElementSibling, cnt = box.nextElementSibling;
+      const bar = box.querySelector("i");
+      let color = "var(--ok)", tip = "Good length";
+      if (!n) { color="var(--bad)"; tip="Required"; }
+      else if (n < min) { color="var(--warn)"; tip="A bit short"; }
+      else if (n > max) { color="var(--bad)"; tip="Too long: Google will cut it off"; }
+      bar.style.width = Math.min(100, n/max*100) + "%"; bar.style.background = color;
+      cnt.querySelector(".n").textContent = n + " / " + max; cnt.querySelector(".tip").textContent = tip; cnt.querySelector(".tip").style.color = color;
+    });
+  }
+
+  function abs(u, site){ return /^https?:\/\//i.test(u) ? u : site.replace(/\/+$/,"") + "/" + String(u||"").replace(/^\/+/,""); }
+
+  function checks(s){
+    const t=s.title.length, d=s.description.length, list=[];
+    const add=(lvl,txt,w)=>list.push({lvl,txt,w});
+    add(t>=35&&t<=60?"ok":t?"warn":"bad", t>=35&&t<=60?"Title length is good":"Title should be 35–60 characters", 15);
+    add(d>=110&&d<=160?"ok":d?"warn":"bad", d>=110&&d<=160?"Description length is good":"Description should be 110–160 characters", 15);
+    add(/sarfraz/i.test(s.title)?"ok":"warn", /sarfraz/i.test(s.title)?"Name appears in the title":"Add “Sarfraz Khan” to the title", 10);
+    add(/(dubai|uae|emirates)/i.test(s.title+s.description)?"ok":"warn", "Location (Dubai / UAE) mentioned", 10);
+    add(s.robotsIndex?"ok":"bad", s.robotsIndex?"Search engines are allowed":"Search engines are blocked (Advanced tab)", 15);
+    add(s.ogImage?"ok":"warn", "Share image is set", 5);
+    add(s.googleVerification?"ok":"warn", s.googleVerification?"Google Search Console verified":"Add the Google Search Console code", 10);
+    add(s.gaId?"ok":"warn", s.gaId?"Google Analytics connected":"Add a Google Analytics ID to track visitors", 5);
+    add(s.business.phone?"ok":"warn", s.business.phone?"Phone number in business info":"Add a phone number (helps local search)", 5);
+    add(s.business.street&&s.business.city?"ok":"warn", "Address in business info", 5);
+    add(/vercel\.app/i.test(s.siteUrl)?"warn":"ok", /vercel\.app/i.test(s.siteUrl)?"Connect a custom domain, then update the website address":"Custom domain in use", 5);
+    const score = list.reduce((a,c)=>a+(c.lvl==="ok"?c.w:c.lvl==="warn"?c.w*0.3:0),0);
+    $("#scoreN").textContent = Math.round(score);
+    $("#checks").innerHTML = list.map(c=>'<li><span class="dot '+c.lvl+'">'+(c.lvl==="ok"?"✓":"!")+'</span><span>'+c.txt+'</span></li>').join("");
+  }
+
+  function update(){
+    if (!data) return;
+    const s = collect();
+    const site = (s.siteUrl || "").replace(/\/+$/,"");
+    let host = site; try { host = new URL(site).host; } catch(e) {}
+    $("#pvName").textContent = s.business.name || host;
+    $("#pvUrl").textContent = site;
+    $("#pvTitle").textContent = s.title;
+    $("#pvDesc").textContent = s.description;
+    $("#spImg").style.backgroundImage = s.ogImage ? 'url("'+abs(s.ogImage, location.origin).replace(/"/g,"")+'")' : "none";
+    $("#spHost").textContent = host;
+    $("#spTitle").textContent = s.ogTitle || s.title;
+    $("#spDesc").textContent = s.ogDescription || s.description;
+    $$("#imgs button").forEach(b => b.classList.toggle("on", b.title === s.ogImage));
+    $("#lnkRich").href = "https://search.google.com/test/rich-results?url=" + encodeURIComponent(site + "/");
+    $("#lnkSpeed").href = "https://pagespeed.web.dev/analysis?url=" + encodeURIComponent(site + "/");
+    $("#lnkSitemap").href = "/sitemap.xml"; $("#lnkRobots").href = "/robots.txt";
+    counters(); checks(s); setStatus();
+  }
+
+  document.addEventListener("input", e => { if (e.target.closest("#appView")) { dirty = true; update(); } });
+  document.addEventListener("change", e => { if (e.target.closest("#appView")) { dirty = true; update(); } });
+
+  $("#save").onclick = async () => {
+    const btn = $("#save"); btn.disabled = true; btn.textContent = "Saving…";
+    try {
+      const j = await api("POST", { settings: collect() });
+      data = j.settings; fill();
+      toast("Saved. The live site updates within about a minute.");
+    } catch(err) {
+      if (err.status === 401) { toast("Session expired, please sign in again"); setTimeout(()=>$("#logout").click(),1200); }
+      else toast(err.message);
+    }
+    btn.disabled = false; btn.textContent = "Save changes";
+  };
+
+  $("#reset").onclick = () => {
+    if (!defaults) return;
+    if (!confirm("Reset every field to the original defaults? (Nothing is saved until you click Save.)")) return;
+    data = { ...defaults, updatedAt: data.updatedAt }; fill(); dirty = true; setStatus();
+  };
+
+  window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  document.addEventListener("keydown", e => { if ((e.ctrlKey||e.metaKey) && e.key === "s" && !$("#appView").hidden) { e.preventDefault(); $("#save").click(); } });
+})();
+</script>
+</body>
+</html>

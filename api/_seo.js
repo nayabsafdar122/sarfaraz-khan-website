@@ -1,0 +1,191 @@
+// Shared SEO logic for the website and the /admin page.
+// Settings are stored as one JSON file in Vercel Blob (private store).
+// Files in /api that start with "_" are not turned into public endpoints.
+import { get, put } from "@vercel/blob";
+import crypto from "node:crypto";
+
+export const BLOB_PATH = "seo/settings.json";
+
+export const DEFAULTS = {
+  siteUrl: "https://sarfaraz-khan-website.vercel.app",
+  title: "Adv. Sarfraz Khan | Lawyer & Legal Consultant in Dubai, UAE",
+  description:
+    "Adv. Sarfraz Khan, Lawyer and Legal Consultant in the UAE. Commercial, civil, criminal, family, inheritance, cheque, accident and employment matters. City Avenue Building, near City Centre Deira, Dubai.",
+  keywords:
+    "lawyer in Dubai, legal consultant UAE, Sarfraz Khan lawyer, Pakistani lawyer Dubai, family lawyer Dubai, criminal lawyer Dubai, cheque case lawyer UAE, inheritance lawyer UAE, labour lawyer Dubai, accident compensation UAE",
+  ogTitle: "",
+  ogDescription: "",
+  ogImage: "/img/portrait-desk.jpg",
+  twitterCard: "summary_large_image",
+  robotsIndex: true,
+  googleVerification: "",
+  bingVerification: "",
+  gaId: "",
+  business: {
+    name: "Adv. Sarfraz Khan – Lawyer & Legal Consultant",
+    email: "advmsk.legal@gmail.com",
+    phone: "",
+    street: "City Avenue Building, near City Centre Deira",
+    city: "Dubai",
+    region: "Dubai",
+    country: "AE",
+    hours: "Mo-Fr 09:00-18:00",
+    languages: "English, Arabic, Urdu, Hindi",
+    areaServed: "United Arab Emirates",
+  },
+  extraHead: "",
+  updatedAt: null,
+};
+
+const str = (v, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+// Keep only known fields, with sane lengths, so bad input can never break the page.
+export function sanitize(input) {
+  const s = input && typeof input === "object" ? input : {};
+  const b = s.business && typeof s.business === "object" ? s.business : {};
+  const D = DEFAULTS;
+  let siteUrl = str(s.siteUrl, 200) || D.siteUrl;
+  if (!/^https?:\/\//i.test(siteUrl)) siteUrl = "https://" + siteUrl;
+  siteUrl = siteUrl.replace(/\/+$/, "");
+  const gaId = str(s.gaId, 30).toUpperCase();
+  return {
+    siteUrl,
+    title: str(s.title, 120) || D.title,
+    description: str(s.description, 400) || D.description,
+    keywords: str(s.keywords, 1000),
+    ogTitle: str(s.ogTitle, 120),
+    ogDescription: str(s.ogDescription, 400),
+    ogImage: str(s.ogImage, 400) || D.ogImage,
+    twitterCard: s.twitterCard === "summary" ? "summary" : "summary_large_image",
+    robotsIndex: s.robotsIndex !== false,
+    googleVerification: str(s.googleVerification, 200),
+    bingVerification: str(s.bingVerification, 200),
+    gaId: /^G-[A-Z0-9]{4,20}$/.test(gaId) ? gaId : "",
+    business: {
+      name: str(b.name, 150) || D.business.name,
+      email: str(b.email, 150),
+      phone: str(b.phone, 40),
+      street: str(b.street, 200),
+      city: str(b.city, 80),
+      region: str(b.region, 80),
+      country: str(b.country, 10),
+      hours: str(b.hours, 200),
+      languages: str(b.languages, 200),
+      areaServed: str(b.areaServed, 200),
+    },
+    extraHead: typeof s.extraHead === "string" ? s.extraHead.slice(0, 5000) : "",
+    updatedAt: s.updatedAt || null,
+  };
+}
+
+export async function loadSettings({ fresh = false } = {}) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return sanitize(DEFAULTS);
+  try {
+    const r = await get(BLOB_PATH, { access: "private", useCache: !fresh });
+    if (!r || r.statusCode !== 200 || !r.stream) return sanitize(DEFAULTS);
+    const text = await new Response(r.stream).text();
+    return sanitize({ ...DEFAULTS, ...JSON.parse(text) });
+  } catch {
+    return sanitize(DEFAULTS);
+  }
+}
+
+export async function saveSettings(input) {
+  const clean = sanitize(input);
+  clean.updatedAt = new Date().toISOString();
+  await put(BLOB_PATH, JSON.stringify(clean, null, 2), {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+    cacheControlMaxAge: 60,
+  });
+  return clean;
+}
+
+// Constant-time password check against ADMIN_PASSWORD.
+export function checkPassword(given) {
+  const real = process.env.ADMIN_PASSWORD;
+  if (!real || typeof given !== "string" || !given) return false;
+  const a = crypto.createHash("sha256").update(given).digest();
+  const b = crypto.createHash("sha256").update(real).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+const esc = (v) =>
+  String(v ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+const abs = (url, siteUrl) => (/^https?:\/\//i.test(url) ? url : siteUrl + "/" + url.replace(/^\/+/, ""));
+
+export function buildHead(input) {
+  const s = sanitize(input);
+  const url = s.siteUrl + "/";
+  const ogTitle = s.ogTitle || s.title;
+  const ogDesc = s.ogDescription || s.description;
+  const img = abs(s.ogImage, s.siteUrl);
+  const b = s.business;
+
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": ["LegalService", "LocalBusiness"],
+    name: b.name,
+    url,
+    image: img,
+    description: s.description,
+    founder: { "@type": "Person", name: "Sarfraz Khan", jobTitle: "Lawyer and Legal Consultant" },
+    areaServed: b.areaServed || undefined,
+    knowsLanguage: b.languages ? b.languages.split(",").map((x) => x.trim()).filter(Boolean) : undefined,
+    email: b.email || undefined,
+    telephone: b.phone || undefined,
+    openingHours: b.hours || undefined,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: b.street || undefined,
+      addressLocality: b.city || undefined,
+      addressRegion: b.region || undefined,
+      addressCountry: b.country || undefined,
+    },
+  };
+  const ldJson = JSON.stringify(ld).replace(/</g, "\\u003c");
+
+  const out = [
+    `<title>${esc(s.title)}</title>`,
+    `<meta name="description" content="${esc(s.description)}">`,
+    s.keywords && `<meta name="keywords" content="${esc(s.keywords)}">`,
+    `<meta name="robots" content="${s.robotsIndex ? "index, follow, max-image-preview:large" : "noindex, nofollow"}">`,
+    `<link rel="canonical" href="${esc(url)}">`,
+    `<meta name="author" content="Adv. Sarfraz Khan">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="${esc(b.name)}">`,
+    `<meta property="og:url" content="${esc(url)}">`,
+    `<meta property="og:title" content="${esc(ogTitle)}">`,
+    `<meta property="og:description" content="${esc(ogDesc)}">`,
+    `<meta property="og:image" content="${esc(img)}">`,
+    `<meta property="og:locale" content="en_AE">`,
+    `<meta name="twitter:card" content="${esc(s.twitterCard)}">`,
+    `<meta name="twitter:title" content="${esc(ogTitle)}">`,
+    `<meta name="twitter:description" content="${esc(ogDesc)}">`,
+    `<meta name="twitter:image" content="${esc(img)}">`,
+    s.googleVerification && `<meta name="google-site-verification" content="${esc(s.googleVerification)}">`,
+    s.bingVerification && `<meta name="msvalidate.01" content="${esc(s.bingVerification)}">`,
+    `<script type="application/ld+json">${ldJson}</script>`,
+    s.gaId &&
+      `<script async src="https://www.googletagmanager.com/gtag/js?id=${s.gaId}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${s.gaId}');</script>`,
+    s.extraHead,
+  ];
+  return out.filter(Boolean).join("\n");
+}
+
+export const SEO_START = "<!--SEO:START-->";
+export const SEO_END = "<!--SEO:END-->";
+
+export function injectHead(html, settings) {
+  const i = html.indexOf(SEO_START);
+  const j = html.indexOf(SEO_END);
+  if (i < 0 || j < i) return html;
+  return html.slice(0, i + SEO_START.length) + "\n" + buildHead(settings) + "\n" + html.slice(j);
+}

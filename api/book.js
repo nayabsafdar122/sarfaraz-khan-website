@@ -3,7 +3,7 @@
 // Environment variables: RESEND_API_KEY (required), BOOKING_TO, BOOKING_FROM (optional).
 // ---- shared booking-email logic (same in api/book.js and netlify/functions/book.js) ----
 const TO = process.env.BOOKING_TO || "advmsk.legal@gmail.com";
-const FROM = process.env.BOOKING_FROM || "Adv. Sarfaraz Khan Website <onboarding@resend.dev>";
+const FROM = process.env.BOOKING_FROM || "Adv. Sarfraz Khan Website <onboarding@resend.dev>";
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clip = (s, n) => String(s == null ? "" : s).trim().slice(0, n);
@@ -33,7 +33,7 @@ function buildEmail(d) {
 <tr><td style="background:#240B05;padding:26px 30px;border-bottom:4px solid #C59F66">
   <div style="color:#C59F66;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700">Website booking</div>
   <div style="color:#FFFFFF;font-size:22px;font-family:Georgia,serif;margin-top:6px">New consultation request</div>
-  <div style="color:#D3C2B4;font-size:13px;margin-top:4px">Adv. Sarfaraz Khan · Lawyer – Legal Consultant · UAE</div>
+  <div style="color:#D3C2B4;font-size:13px;margin-top:4px">Adv. Sarfraz Khan · Lawyer – Legal Consultant · UAE</div>
 </td></tr>
 <tr><td style="padding:26px 30px 8px;color:#2A1A16;font-size:15px;line-height:1.6">
   A new appointment request was submitted on the website. The client's details are below.

@@ -1,4 +1,4 @@
-# Adv. Sarfaraz Khan website: Vercel setup
+# Adv. Sarfraz Khan website: Vercel setup
 
 The website is `index.html` plus the `img` folder. The `api` folder holds two small Vercel functions:
 - `api/chat.js`: the AI assistant (keeps the AI key private)
@@ -22,7 +22,7 @@ Booking requests are sent through **Web3Forms** using the access key in `index.h
 The key is never placed in `index.html`, so visitors cannot see it.
 
 ## 4. Connect the client's domain
-1. In Vercel open the project, then **Settings → Domains**, type the domain (for example `sarfarazkhan.com`) and click **Add**. Choose the option that also adds `www` and redirects one to the other.
+1. In Vercel open the project, then **Settings → Domains**, type the domain (for example `sarfrazkhan.com`) and click **Add**. Choose the option that also adds `www` and redirects one to the other.
 2. Vercel then shows the DNS records to create. Log in where the domain was bought (GoDaddy, Namecheap, Hostinger, etc.), open **DNS settings**, and add exactly the records Vercel shows. They are usually:
    - **A** record, Host/Name `@`, Value `76.76.21.21`
    - **CNAME** record, Host/Name `www`, Value `cname.vercel-dns.com`
@@ -36,3 +36,20 @@ The key is never placed in `index.html`, so visitors cannot see it.
 
 ## Privacy note
 Visitors' chat messages are sent to Anthropic (the AI provider) to generate answers. Mention this in the site's privacy notice, and remind visitors not to share sensitive details in the chat.
+
+## 5. SEO admin page (/admin)
+Open `https://<your-site>/admin` and sign in with the password stored in Vercel as `ADMIN_PASSWORD`
+(**Project → Settings → Environment Variables**; change it there any time, then redeploy).
+
+From the admin page you can edit, without touching code:
+- Google title, meta description and keywords (with length meters and a live Google preview)
+- Social sharing title, description and image (WhatsApp / Facebook / LinkedIn / X preview)
+- Business info added as schema.org structured data (name, address, phone, hours, languages)
+- Google Search Console and Bing verification codes, Google Analytics 4 ID
+- Whether search engines may index the site, and extra code for the `<head>`
+
+How it works:
+- Settings are saved as one JSON file in a private **Vercel Blob** store (`BLOB_READ_WRITE_TOKEN`, added automatically when the store is connected to the project).
+- `vercel.json` sends `/` to `api/render.js`, which inserts the saved tags between `<!--SEO:START-->` and `<!--SEO:END-->` in `index.html`, so search engines see them in the HTML. Changes appear within about a minute.
+- `/robots.txt` and `/sitemap.xml` are generated from the same settings.
+- When the client's domain is connected, update **Website address** in the admin so canonical links, the sitemap and share links use it.

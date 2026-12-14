@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "api/render.js": { "includeFiles": "index.html" }
+  },
+  "routes": [
+    { "src": "/", "dest": "/api/render" },
+    { "src": "/index\\.html", "dest": "/api/render" },
+    { "src": "/robots\\.txt", "dest": "/api/robots" },
+    { "src": "/sitemap\\.xml", "dest": "/api/sitemap" },
+    { "src": "/admin/?", "dest": "/admin.html", "headers": { "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" } },
+    { "handle": "filesystem" }
+  ]
+}
