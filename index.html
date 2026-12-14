@@ -1468,9 +1468,9 @@ const BOOK_ENDPOINTS=['/api/book'];
 /* Web3Forms (web3forms.com): free, no server needed. Paste the access key they email you between the quotes. */
 const WEB3FORMS_KEY=BOOK_CFG.key!==undefined?BOOK_CFG.key:'c6820e18-a2f5-4be6-aa18-75c91c1c860e';
 const isPreview=/(^|\.)claude\.ai$|claudeusercontent|anthropic/.test(location.hostname)||location.protocol==='file:';
-async function postJSON(url,data,ms=12000){
+async function postJSON(url,data,ms=12000,keepalive=false){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
-  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:c.signal});
+  try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:c.signal,keepalive});
     let j=null;try{j=await r.json()}catch(_){}
     if(j&&/activat/i.test(String(j.message||'')))console.warn('Booking form: FormSubmit is waiting for activation. Open the "Activate Form" email sent to '+BOOK_TO+' and click Activate.');
     return r.ok&&j&&(j.ok===true||j.success===true||j.success==='true')}
@@ -1479,11 +1479,12 @@ async function sendBooking(d){
   const when=new Date().toLocaleString('en-GB',{timeZone:'Asia/Dubai',dateStyle:'full',timeStyle:'short'})+' (UAE time)';
   const subject='New consultation request: '+d.name+' ('+d.matter+')';
   const tasks=[
-    /* 1) straight to the lawyer's inbox */
+    /* 1) straight to the lawyer's inbox. FormSubmit can take over a minute to answer, so this request is
+          never cut short (2-minute limit) and keeps going even if the visitor closes the page (keepalive). */
     postJSON('https://formsubmit.co/ajax/'+encodeURIComponent(BOOK_TO),{
       _subject:subject,_template:'table',_captcha:'false',...(d.email?{_replyto:d.email}:{}),
       'Client name':d.name,'Matter':d.matter,'Phone / WhatsApp':d.phone||'Not given','Email':d.email||'Not given',
-      'Contact by':d.via,'Preferred language':d.lang,'Situation':d.message,'Submitted':when,'Sent from':d.page}),
+      'Contact by':d.via,'Preferred language':d.lang,'Situation':d.message,'Submitted':when,'Sent from':d.page},120000,true),
     /* 2) Web3Forms copy */
     WEB3FORMS_KEY?postJSON('https://api.web3forms.com/submit',{access_key:WEB3FORMS_KEY,subject,
       from_name:'Adv. Sarfraz Khan Website',...(d.email?{replyto:d.email}:{}),'Client name':d.name,'Matter':d.matter,'Phone / WhatsApp':d.phone||'Not given',
@@ -1491,9 +1492,9 @@ async function sendBooking(d){
     /* 3) branded email through the site's own function (Resend) */
     ...BOOK_ENDPOINTS.map(u=>postJSON(u,d))
   ];
-  const res=await Promise.all(tasks);
-  if(!res[0])console.warn('Booking form: the email to '+BOOK_TO+' was not confirmed. If this is the first booking, open the "Activate Form" email from FormSubmit in that inbox (check spam) and click Activate.');
-  return res.some(Boolean);
+  tasks[0].then(ok=>{if(!ok)console.warn('Booking form: the email to '+BOOK_TO+' was not confirmed. If this is the first booking, open the "Activate Form" email from FormSubmit in that inbox (check spam) and click Activate.')});
+  /* show "sent" as soon as any one of them confirms; the others keep running in the background */
+  return new Promise(res=>{let left=tasks.length;tasks.forEach(p=>p.then(v=>{if(v)res(true);else if(--left===0)res(false)},()=>{if(--left===0)res(false)}))});
 }
 function bpop(kind,title,text,acts){let m=$('bmodal');if(!m){m=document.createElement('div');m.id='bmodal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);
     m.addEventListener('click',e=>{if(e.target===m&&!m.classList.contains('busy'))m.remove();const b=e.target.closest('[data-close]');if(b)m.remove()})}
