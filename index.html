@@ -1570,7 +1570,7 @@ function route(){let raw=want!==null?want:(location.hash||'').slice(1),h=ALIAS[r
   ph.hidden=true;if(PAGES[h]){$('phCrumb').textContent=PAGES[h][0];$('phTitle').innerHTML=PAGES[h][1]}
   links.forEach(l=>{const t=l.getAttribute('href').slice(1);const on=(ALIAS[t]||t)===h;l.classList.toggle('on',on);if(on)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current');
     if(on&&changed)l.scrollIntoView({block:'nearest',inline:'center'})});
-  document.title=h==='home'?'Adv. Sarfraz Khan UAE':PAGES[h][0]+' · Adv. Sarfraz Khan UAE';
+  window.__T=window.__T||document.title;document.title=h==='home'?window.__T:PAGES[h][0]+' · Adv. Sarfraz Khan';
   setHH();if(changed)scrollTo({top:0,behavior:'instant'});
   if(h==='home'||h==='practices'){render(false);schedule()}
   if(h==='contact'&&raw==='book')setTimeout(()=>$('b-name')?.focus({preventScroll:true}),300);
