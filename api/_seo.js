@@ -7,10 +7,10 @@ import crypto from "node:crypto";
 export const BLOB_PATH = "seo/settings.json";
 
 export const DEFAULTS = {
-  siteUrl: "https://sarfaraz-khan-website.vercel.app",
-  title: "Adv. Sarfraz Khan | Lawyer & Legal Consultant in Dubai, UAE",
+  siteUrl: "https://www.advsarfrazkhanuae.com",
+  title: "Lawyer in Dubai, UAE | Adv. Sarfraz Khan, Legal Consultant",
   description:
-    "Adv. Sarfraz Khan, Lawyer and Legal Consultant in the UAE. Commercial, civil, criminal, family, inheritance, cheque, accident and employment matters. City Avenue Building, near City Centre Deira, Dubai.",
+    "Pakistani lawyer and legal consultant in Dubai with 10+ years in UAE law. Cheque, commercial, criminal, family, inheritance and labour cases. Book today.",
   keywords:
     "lawyer in Dubai, legal consultant UAE, Sarfraz Khan lawyer, Pakistani lawyer Dubai, family lawyer Dubai, criminal lawyer Dubai, cheque case lawyer UAE, inheritance lawyer UAE, labour lawyer Dubai, accident compensation UAE",
   ogTitle: "",
@@ -18,7 +18,7 @@ export const DEFAULTS = {
   ogImage: "/img/portrait-desk.jpg",
   twitterCard: "summary_large_image",
   robotsIndex: true,
-  googleVerification: "",
+  googleVerification: "HX_ii2uMVUcJE6tVFak5Wpka4CwAOizZ77p4KegxQWo",
   bingVerification: "",
   gaId: "",
   business: {
@@ -39,6 +39,27 @@ export const DEFAULTS = {
   updatedAt: null,
 };
 
+// Earlier default values. If /admin saved one of these before the SEO update,
+// it is swapped for the new default. Anything typed by hand in /admin is kept.
+const OLD_TITLE = "Adv. Sarfraz Khan | Lawyer & Legal Consultant in Dubai, UAE";
+const OLD_DESCRIPTION =
+  "Adv. Sarfraz Khan, Lawyer and Legal Consultant in the UAE. Commercial, civil, criminal, family, inheritance, cheque, accident and employment matters. City Avenue Building, near City Centre Deira, Dubai.";
+const OLD_HOST = /^https?:\/\/[a-z0-9-]+\.vercel\.app$/i;
+
+// Services listed in the structured data; keep in step with AREAS in index.html.
+const SERVICES = [
+  "Commercial Law & Business Disputes",
+  "Civil Law & Compensation Claims",
+  "Criminal Law & Case Advisory",
+  "Family Law & Personal Status",
+  "Inheritance, Succession & Estates",
+  "Cheque Execution & Financial Recovery",
+  "Road Traffic Accident & Personal Injury",
+  "Workplace Accident & Occupational Injury",
+  "Employment & Labour Disputes",
+  "Appeals, Cassation & Legal Memoranda",
+];
+
 const str = (v, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // Keep only known fields, with sane lengths, so bad input can never break the page.
@@ -49,18 +70,21 @@ export function sanitize(input) {
   let siteUrl = str(s.siteUrl, 200) || D.siteUrl;
   if (!/^https?:\/\//i.test(siteUrl)) siteUrl = "https://" + siteUrl;
   siteUrl = siteUrl.replace(/\/+$/, "");
+  if (OLD_HOST.test(siteUrl)) siteUrl = D.siteUrl;
+  const title = str(s.title, 120);
+  const description = str(s.description, 400);
   const gaId = str(s.gaId, 30).toUpperCase();
   return {
     siteUrl,
-    title: str(s.title, 120) || D.title,
-    description: str(s.description, 400) || D.description,
+    title: title && title !== OLD_TITLE ? title : D.title,
+    description: description && description !== OLD_DESCRIPTION ? description : D.description,
     keywords: str(s.keywords, 1000),
     ogTitle: str(s.ogTitle, 120),
     ogDescription: str(s.ogDescription, 400),
     ogImage: str(s.ogImage, 400) || D.ogImage,
     twitterCard: s.twitterCard === "summary" ? "summary" : "summary_large_image",
     robotsIndex: s.robotsIndex !== false,
-    googleVerification: str(s.googleVerification, 200),
+    googleVerification: str(s.googleVerification, 200) || D.googleVerification,
     bingVerification: str(s.bingVerification, 200),
     gaId: /^G-[A-Z0-9]{4,20}$/.test(gaId) ? gaId : "",
     business: {
@@ -134,14 +158,23 @@ export function buildHead(input) {
   const img = abs(s.ogImage, s.siteUrl);
   const b = s.business;
 
-  const ld = {
-    "@context": "https://schema.org",
+  const person = {
+    "@type": "Person",
+    "@id": url + "#sarfraz-khan",
+    name: "Sarfraz Khan",
+    jobTitle: "Lawyer and Legal Consultant",
+    image: abs("/img/face.jpg", s.siteUrl),
+    url,
+    worksFor: { "@id": url + "#office" },
+  };
+  const office = {
     "@type": ["LegalService", "LocalBusiness"],
+    "@id": url + "#office",
     name: b.name,
     url,
     image: img,
     description: s.description,
-    founder: { "@type": "Person", name: "Sarfraz Khan", jobTitle: "Lawyer and Legal Consultant" },
+    founder: { "@id": url + "#sarfraz-khan" },
     areaServed: b.areaServed || undefined,
     knowsLanguage: b.languages ? b.languages.split(",").map((x) => x.trim()).filter(Boolean) : undefined,
     email: b.email || undefined,
@@ -154,6 +187,19 @@ export function buildHead(input) {
       addressRegion: b.region || undefined,
       addressCountry: b.country || undefined,
     },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Legal services",
+      itemListElement: SERVICES.map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
+    },
+  };
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": url + "#website", url, name: "Adv. Sarfraz Khan", inLanguage: "en", publisher: { "@id": url + "#office" } },
+      office,
+      person,
+    ],
   };
   const ldJson = JSON.stringify(ld).replace(/</g, "\\u003c");
 
