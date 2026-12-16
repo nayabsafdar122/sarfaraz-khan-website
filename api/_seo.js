@@ -60,6 +60,9 @@ const SERVICES = [
   "Appeals, Cassation & Legal Memoranda",
 ];
 
+// Second Search Console code (another Google account). Always added, so either account can verify.
+const EXTRA_GOOGLE_VERIFICATION = "YgEM0ZA7INCOsamu56TnAGZEaNPOkef-mruVJf6WolI";
+
 const str = (v, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 // Keep only known fields, with sane lengths, so bad input can never break the page.
@@ -222,6 +225,8 @@ export function buildHead(input) {
     `<meta name="twitter:description" content="${esc(ogDesc)}">`,
     `<meta name="twitter:image" content="${esc(img)}">`,
     s.googleVerification && `<meta name="google-site-verification" content="${esc(s.googleVerification)}">`,
+    s.googleVerification !== EXTRA_GOOGLE_VERIFICATION &&
+      `<meta name="google-site-verification" content="${EXTRA_GOOGLE_VERIFICATION}">`,
     s.bingVerification && `<meta name="msvalidate.01" content="${esc(s.bingVerification)}">`,
     `<script type="application/ld+json">${ldJson}</script>`,
     `<script>window.__BOOK=${JSON.stringify({ to: s.bookingTo, key: s.web3formsKey }).replace(/</g, "\\u003c")}</script>`,
