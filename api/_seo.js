@@ -60,6 +60,26 @@ const SERVICES = [
   "Appeals, Cassation & Legal Memoranda",
 ];
 
+// FAQ answers for Google; keep in step with the FAQ section in index.html.
+const FAQS = [
+  ["Who is Adv. Sarfraz Khan?",
+   "Adv. Sarfraz Khan (also written Sarfaraz Khan) is a Pakistani lawyer and legal consultant in Dubai with more than 10 years of experience in the UAE legal sector and a Master's degree in Sharia & Law. He works through his association with MAB Advocates & Legal Consultants from the City Avenue Building, near City Centre Deira, Dubai, and assists clients in Arabic, English, Urdu and Hindi across all seven Emirates."],
+  ["How can I contact Adv. Sarfraz Khan?",
+   "Book an appointment through this website, email advmsk.legal@gmail.com, or visit the office at the City Avenue Building, near City Centre Deira, Dubai. His official website is www.advsarfrazkhanuae.com."],
+  ["Which legal matters do you assist with?",
+   "Commercial disputes, civil and compensation claims, criminal case advisory, family and personal status matters, inheritance and estates, cheque execution and financial recovery, road traffic and workplace injury claims, employment disputes, and appeals and cassation memoranda under UAE law."],
+  ["Do you handle immigration or visa matters?",
+   "No. Immigration and visa matters are outside Adv. Sarfraz Khan's practice."],
+  ["Who represents me in court?",
+   "Adv. Khan assists with case assessment, document analysis, legal research, drafting and coordination through his association with MAB Advocates & Legal Consultants. Court filings and representation are handled by the firm's licensed advocates."],
+  ["Which languages can I use?",
+   "Arabic, English, Urdu or Hindi."],
+  ["Do you help clients across the UAE and abroad?",
+   "Yes. Adv. Khan has assisted with matters in all seven Emirates and with clients from the USA, Europe, Australia, South Asia, the Philippines and the Arab world."],
+  ["What should I bring to a consultation?",
+   "Any documents related to your matter: contracts, cheques, bank records, invoices, police or accident reports, medical reports, court judgments and correspondence."],
+];
+
 // Second Search Console code (another Google account). Always added, so either account can verify.
 const EXTRA_GOOGLE_VERIFICATION = "YgEM0ZA7INCOsamu56TnAGZEaNPOkef-mruVJf6WolI";
 
@@ -165,9 +185,25 @@ export function buildHead(input) {
     "@type": "Person",
     "@id": url + "#sarfraz-khan",
     name: "Sarfraz Khan",
+    alternateName: ["Adv. Sarfraz Khan", "Sarfaraz Khan", "Adv. Sarfaraz Khan", "سرفراز خان"],
+    honorificPrefix: "Adv.",
     jobTitle: "Lawyer and Legal Consultant",
+    description:
+      "Pakistani lawyer and legal consultant in Dubai with more than 10 years of experience in the UAE legal sector, associated with MAB Advocates & Legal Consultants.",
     image: abs("/img/face.jpg", s.siteUrl),
     url,
+    mainEntityOfPage: { "@id": url + "#webpage" },
+    email: b.email || undefined,
+    nationality: { "@type": "Country", name: "Pakistan" },
+    knowsLanguage: ["Arabic", "English", "Urdu", "Hindi"],
+    knowsAbout: ["UAE law", ...SERVICES],
+    hasCredential: {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "degree",
+      name: "Master's Degree in Sharia & Law",
+    },
+    affiliation: { "@type": "Organization", name: "MAB Advocates & Legal Consultants", areaServed: "United Arab Emirates" },
+    workLocation: { "@id": url + "#office" },
     worksFor: { "@id": url + "#office" },
   };
   const office = {
@@ -200,8 +236,25 @@ export function buildHead(input) {
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "WebSite", "@id": url + "#website", url, name: "Adv. Sarfraz Khan", inLanguage: "en", publisher: { "@id": url + "#office" } },
+      {
+        "@type": ["WebPage", "ProfilePage"],
+        "@id": url + "#webpage",
+        url,
+        name: s.title,
+        description: s.description,
+        inLanguage: "en",
+        isPartOf: { "@id": url + "#website" },
+        about: { "@id": url + "#sarfraz-khan" },
+        mainEntity: { "@id": url + "#sarfraz-khan" },
+      },
       office,
       person,
+      {
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        isPartOf: { "@id": url + "#webpage" },
+        mainEntity: FAQS.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      },
     ],
   };
   const ldJson = JSON.stringify(ld).replace(/</g, "\\u003c");

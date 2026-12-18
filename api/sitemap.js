@@ -1,7 +1,7 @@
 // /sitemap.xml — built from the SEO settings.
 import { loadSettings } from "./_seo.js";
 
-const SITE_UPDATED = "2026-12-16";
+const SITE_UPDATED = "2026-12-18";
 
 export default async function handler(req, res) {
   const s = await loadSettings();
