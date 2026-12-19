@@ -212,6 +212,7 @@ export function buildHead(input) {
     name: b.name,
     url,
     image: img,
+    logo: { "@type": "ImageObject", url: s.siteUrl + "/icon-512.png", width: 512, height: 512 },
     description: s.description,
     founder: { "@id": url + "#sarfraz-khan" },
     areaServed: b.areaServed || undefined,
